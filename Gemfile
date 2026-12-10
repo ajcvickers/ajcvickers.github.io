@@ -1,8 +1,9 @@
 source "https://rubygems.org"
 
 gem 'nokogiri'
-gem 'rack', '~> 2.2.6'
+gem 'rack', '~> 2.2'
 gem 'rspec'
+gem 'webrick' # no longer bundled with Ruby 3+, needed by `jekyll serve`
 
 # Hello! This is where you manage which Jekyll version is used to run.
 # When you want to use a different version, change it below, save the
@@ -12,7 +13,7 @@ gem 'rspec'
 #
 # This will help ensure the proper Jekyll version is running.
 # Happy Jekylling!
-gem "jekyll", "~> 3.8.5"
+# Jekyll itself is pinned by the github-pages gem below.
 # If you want to use GitHub Pages, remove the "gem "jekyll"" above and
 # uncomment the line below. To upgrade, run `bundle update github-pages`.
 # gem "github-pages", group: :jekyll_plugins
@@ -24,7 +25,7 @@ end
 # Windows and JRuby does not include zoneinfo files, so bundle the tzinfo-data gem
 # and associated library.
 install_if -> { RUBY_PLATFORM =~ %r!mingw|mswin|java! } do
-  gem "tzinfo", "~> 1.2"
+  gem "tzinfo", ">= 1.2"
   gem "tzinfo-data"
 end
 
@@ -35,6 +36,6 @@ gem "minima", "~> 2.5"
 
 gem 'jemoji'
 
-gem "github-pages", "~> 204", group: :jekyll_plugins
+gem "github-pages", "~> 233", group: :jekyll_plugins
 
 gemspec

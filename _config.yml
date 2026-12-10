@@ -23,7 +23,8 @@ author:
   name: Arthur Vickers
   email: ajcvickers@hotmail.com
 description: More thoughts from a member of the Entity Framework team.
-google_analytics: UA-159428510-1
+# Universal Analytics (UA-) stopped collecting data in July 2023. To re-enable, set a GA4 measurement ID (G-XXXXXXX):
+# google_analytics: G-XXXXXXXXXX
 baseurl: "" # the subpath of your site, e.g. /blog
 url: "https://ajcvickers.github.io/" # the base hostname & protocol for your site, e.g. http://example.com
 markdown: GFM
