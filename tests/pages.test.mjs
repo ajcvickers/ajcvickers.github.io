@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { distFile, fixtureLines, loadDist, normalizeText } from './helpers.mjs';
@@ -58,4 +58,10 @@ test('old posts end with their up-to-date note', () => {
   assert.match(normalizeText($('.up-to-date').text()), /up-to-date as of April 10th, 2020\./);
   assert.equal($('.up-to-date a').attr('href'), '/noggin/');
   assert.equal($('article .up-to-date').length, 0);
+});
+
+test('the web app manifest uses the new name', () => {
+  const manifest = JSON.parse(readFileSync(path.join('dist', 'site.webmanifest'), 'utf8'));
+  assert.equal(manifest.name, 'No Unicorns');
+  assert.equal(manifest.short_name, 'No Unicorns');
 });

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { distFile, fixtureLines, loadDist, loadHtml, normalizeText, readDist } from './helpers.mjs';
+import { distFile, fixtureLines, loadDist, loadHtml, normalizeText } from './helpers.mjs';
+import { checkLocalReferences } from './checks.mjs';
 
 const oldPosts = fixtureLines('live-urls.txt').filter((p) => p !== '/' && p !== '/about/');
 const liveFile = (urlPath) => path.join('.cache/live', urlPath, 'index.html');
@@ -13,11 +14,6 @@ function livePostBody(html) {
   const body = main.slice(0, main.lastIndexOf('<div class="things-change">'));
   return loadHtml(body.replace(/<hr\s*\/?>\s*$/, '')).text();
 }
-
-const walk = (dir) =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)],
-  );
 
 test('every old post URL is built', () => {
   assert.equal(oldPosts.length, 81);
@@ -39,14 +35,4 @@ test('old post text matches the live site', { skip: !existsSync('.cache/live') &
   assert.equal(different.length, 0, `${different.length} differ:\n${different.join('\n')}`);
 });
 
-test('local asset references exist with exact case', () => {
-  // readdir, not existsSync: Windows ignores case and GitHub Pages does not.
-  const built = new Set(walk('dist').map((file) => '/' + path.relative('dist', file).replaceAll('\\', '/')));
-  const missing = [];
-  for (const urlPath of oldPosts) {
-    for (const [, ref] of readDist(urlPath).matchAll(/(?:src|href)="(\/assets\/[^"#?]+)/g)) {
-      if (!built.has(decodeURI(ref))) missing.push(`${urlPath} -> ${ref}`);
-    }
-  }
-  assert.deepEqual(missing, []);
-});
+test('local references on every page exist with exact case', () => checkLocalReferences('dist'));

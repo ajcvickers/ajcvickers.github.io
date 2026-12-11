@@ -3,6 +3,7 @@ import { execSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test, { before } from 'node:test';
+import { checkFeed, checkLocalReferences } from './checks.mjs';
 import { fixtureLines, loadDist, loadHtml } from './helpers.mjs';
 
 const samplePath = '/2026/12/11/sample/';
@@ -34,6 +35,11 @@ test('new posts have Giscus comments that follow the theme', () => {
   assert.match(script.attr('data-repo-id'), /^R_|^MDEw/);
   assert.match(script.attr('data-category-id'), /^DIC_/);
 });
+
+// A drafts build is what the site looks like once a new post is published.
+test('the feed checks still pass with a new post in the feed', () => checkFeed('dist-drafts'));
+
+test('local references in a build with a new post exist with exact case', () => checkLocalReferences('dist-drafts'));
 
 test('old posts have no comments', () => {
   const withComments = fixtureLines('live-urls.txt').filter(

@@ -1,24 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { load } from 'cheerio';
+import { checkFeed } from './checks.mjs';
 import { fixtureLines, loadDist, readDist } from './helpers.mjs';
 
 const site = 'https://blog.oneunicorn.com';
-const feed = () => load(readDist('/feed.xml'), { xml: true });
-
-test('feed keeps the live entry ids, so readers see nothing as new', () => {
-  const $ = feed();
-  assert.equal($('feed > id').text(), 'https://ajcvickers.github.io//feed.xml');
-  assert.deepEqual($('entry > id').map((_, id) => $(id).text()).get(), fixtureLines('live-feed-ids.txt'));
-});
-
-test('feed entries link to the blog and carry the post body', () => {
-  const $ = feed();
-  for (const entry of $('entry').get()) {
-    assert.ok($(entry).find('link').attr('href').startsWith(`${site}/`));
-    assert.match($(entry).find('content').text(), /<p>/);
-  }
-});
+test('feed keeps the live entry ids, links to the blog and carries post bodies', () => checkFeed('dist'));
 
 test('sitemap lists every URL the old site had', () => {
   const $ = load(readDist('/sitemap.xml'), { xml: true });
