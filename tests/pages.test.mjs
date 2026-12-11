@@ -13,7 +13,7 @@ const hrefs = ($, scope = 'a') => $(scope).map((_, a) => $(a).attr('href')).get(
 test('header reads No Unicorns, with the tagline', () => {
   const $ = loadDist('/');
   assert.equal($('header .name').attr('aria-label'), 'No Unicorns');
-  assert.equal(normalizeText($('header .tagline').text()), 'Just engineering.');
+  assert.equal(normalizeText($('header .tagline').text()), 'Only engineering.');
 });
 
 test('header links GitHub, Twitter and Bluesky, GitHub most prominently', () => {

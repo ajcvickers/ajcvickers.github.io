@@ -33,7 +33,7 @@ export const GET: APIRoute = async ({ site }) => {
   const xml = `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
 <title>No Unicorns</title>
-<subtitle>Just engineering.</subtitle>
+<subtitle>Only engineering.</subtitle>
 <link href="${self}" rel="self" type="application/atom+xml"/>
 <link href="${site!.href}" rel="alternate" type="text/html"/>
 <updated>${posts[0].date.toISOString()}</updated>

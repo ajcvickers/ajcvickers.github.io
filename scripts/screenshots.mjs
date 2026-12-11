@@ -1,10 +1,12 @@
 // Builds with drafts, then shoots key pages in both themes at desktop and phone width.
 // Fails if any page scrolls sideways.
-import { execSync, spawn } from 'node:child_process';
+import { execSync } from 'node:child_process';
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import path from 'node:path';
 import { chromium } from 'playwright';
 
 const outDir = 'dist-drafts';
-const port = 4399;
 const pages = {
   home: '/',
   about: '/about/',
@@ -17,14 +19,19 @@ const pages = {
 };
 
 execSync(`npx astro build --outDir ${outDir}`, { env: { ...process.env, SHOW_DRAFTS: '1' }, stdio: 'pipe' });
-const server = spawn('node', ['node_modules/astro/bin/astro.mjs', 'preview', '--outDir', outDir, '--port', String(port)]);
-const origin = `http://localhost:${port}`;
+// Not `astro preview`: only one of those may run, and one is often already open.
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const server = createServer((request, response) => {
+  let file = path.join(outDir, decodeURI(new URL(request.url, 'http://localhost').pathname));
+  if (existsSync(file) && statSync(file).isDirectory()) file = path.join(file, 'index.html');
+  if (!existsSync(file)) return response.writeHead(404).end();
+  response.writeHead(200, { 'Content-Type': types[path.extname(file)] ?? 'application/octet-stream' });
+  createReadStream(file).pipe(response);
+});
+await new Promise((done) => server.listen(0, '127.0.0.1', done));
+const origin = `http://127.0.0.1:${server.address().port}`;
 
 try {
-  for (let tries = 0; ; tries++) {
-    try { await fetch(origin); break; }
-    catch (error) { if (tries > 50) throw error; await new Promise((done) => setTimeout(done, 200)); }
-  }
   const browser = await chromium.launch({ channel: 'msedge' });
   const wide = [];
   for (const colorScheme of ['light', 'dark']) {
@@ -45,5 +52,5 @@ try {
   if (wide.length) throw new Error(wide.join('\n'));
   console.log('screenshots written, nothing scrolls sideways');
 } finally {
-  server.kill();
+  server.close();
 }

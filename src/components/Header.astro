@@ -10,7 +10,7 @@ const { animate = false } = Astro.props;
       <span class="struck" aria-hidden="true">One<svg viewBox="0 0 100 20" preserveAspectRatio="none"><path pathLength="1" d="M1 13 C28 7 66 12 99 6" /></svg><span class="ins">No</span></span>
       <span aria-hidden="true">Unicorn<span class="added">s</span></span>
     </a>
-    <p class="tagline">Just engineering.</p>
+    <p class="tagline">Only engineering.</p>
     <SocialLinks />
   </div>
 </header>
@@ -27,7 +27,8 @@ const { animate = false } = Astro.props;
   path { fill: none; stroke: var(--pen); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
   .ins { position: absolute; left: 8%; bottom: 82%; font: 400 0.72em/1 var(--hand); color: var(--pen); transform: rotate(-8deg); }
   .added { display: inline-block; font: 400 0.85em/1 var(--hand); color: var(--pen); transform: rotate(7deg); margin-left: 0.02em; }
-  .tagline { margin: 8px 0 16px; font-size: 1.25rem; color: var(--dim); }
+  .tagline { margin: 6px 0 18px; font: 700 clamp(26px, 6vw, 38px) / 1.2 var(--display); color: var(--ink); }
+  .small .tagline { font-size: clamp(21px, 4.5vw, 26px); }
 
   /* The resting state is the finished correction; motion only replays how it got there. */
   @media (prefers-reduced-motion: no-preference) {
