@@ -1,0 +1,24 @@
+{
+  "name": "no-unicorns",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "snapshot": "node scripts/snapshot-live.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.0",
+    "astro": "^7.5.0"
+  },
+  "devDependencies": {
+    "node-html-parser": "^9.0.18",
+    "playwright": "^1.66.0"
+  }
+}
