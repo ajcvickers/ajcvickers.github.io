@@ -21,4 +21,16 @@ const archive = defineCollection({
   }),
 });
 
-export const collections = { archive };
+const posts = defineCollection({
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/posts' }),
+  schema: z.object({
+    title: z.string(),
+    date,
+    description: z.string(),
+    authors: z.array(z.string()).min(1),
+    draft: z.boolean().default(false),
+    comments: z.boolean().default(true),
+  }),
+});
+
+export const collections = { archive, posts };

@@ -1,0 +1,29 @@
+---
+title: Sample post
+date: 2026-12-11 12:00
+description: Shows that visuals, code, tables and comments work. Never published.
+authors: [Arthur Vickers]
+draft: true
+---
+
+import Callout from '../../components/Callout.astro';
+
+This post exists to check the design. It is a draft, so it only appears when `SHOW_DRAFTS=1`.
+
+## Code
+
+```csharp
+var orders = await db.Orders.AsNoTracking().Where(o => o.Shipping.Address.Zip > 10_500 && o.Code != null).ToListAsync();
+```
+
+## A wide table
+
+| Query | Native (ms) | Wrapped (ms) | Time | Native (mem) | Wrapped (mem) | Memory |
+|---|--:|--:|--:|--:|--:|--:|
+| ProjectOwnedCollectionSelect | 43.1 | 268.2 | 16% | 4,418 KB | 109.7 MB | 4% |
+
+<Callout title="Please try it on your code!">
+
+Run your tests under `NativeOnly` and file an issue for any query that fails.
+
+</Callout>

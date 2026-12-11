@@ -1,0 +1,24 @@
+---
+import Comments from '../components/Comments.astro';
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  date: Date;
+  description: string;
+  authors: string[];
+  comments: boolean;
+}
+
+const { title, date, description, authors, comments } = Astro.props;
+const longDate = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title={`${title} - No Unicorns`} description={description}>
+  <article>
+    <h1>{title}</h1>
+    <p class="date">{longDate} · {new Intl.ListFormat('en-GB').format(authors)}</p>
+    <slot />
+  </article>
+  {comments && <Comments />}
+</Base>

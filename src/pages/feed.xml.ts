@@ -11,7 +11,11 @@ const cdata = (html: string) => `<![CDATA[${html.replaceAll(']]>', ']]]]><![CDAT
 
 function entry(post: Post, site: URL) {
   const url = new URL(post.path, site).href;
-  const id = legacyRoot + post.path.replace(/\/$/, '');
+  const id = post.kind === 'archive' ? legacyRoot + post.path.replace(/\/$/, '') : url;
+  // MDX has no pre-rendered HTML, so those entries carry the description.
+  const body = post.entry.rendered?.html
+    ? `<content type="html" xml:base="${url}">${cdata(post.entry.rendered.html)}</content>`
+    : `<summary>${escape(post.kind === 'new' ? post.entry.data.description : post.title)}</summary>`;
   const date = post.date.toISOString();
   return `<entry>
 <title>${escape(post.title)}</title>
@@ -19,7 +23,7 @@ function entry(post: Post, site: URL) {
 <published>${date}</published>
 <updated>${date}</updated>
 <id>${id}</id>
-<content type="html" xml:base="${url}">${cdata(post.entry.rendered?.html ?? '')}</content>
+${body}
 </entry>`;
 }
 

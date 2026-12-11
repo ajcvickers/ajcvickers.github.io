@@ -1,0 +1,13 @@
+---
+const { title } = Astro.props as { title?: string };
+---
+
+<aside class="callout">
+  {title && <p class="title">{title}</p>}
+  <slot />
+</aside>
+
+<style>
+  .callout { margin: 1.5em 0; padding: 4px 18px; border: 2px solid var(--pen); border-radius: 6px; background: var(--paper); }
+  .title { font-family: var(--display); font-weight: 700; }
+</style>

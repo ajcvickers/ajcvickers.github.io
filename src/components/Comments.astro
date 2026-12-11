@@ -1,0 +1,24 @@
+---
+import { giscus } from '../lib/giscus';
+---
+
+<section class="comments" aria-label="Comments">
+  <script
+    is:inline
+    src="https://giscus.app/client.js"
+    data-repo={giscus.repo}
+    data-repo-id={giscus.repoId}
+    data-category={giscus.category}
+    data-category-id={giscus.categoryId}
+    data-mapping="pathname"
+    data-strict="1"
+    data-reactions-enabled="1"
+    data-theme="preferred_color_scheme"
+    data-loading="lazy"
+    crossorigin="anonymous"
+    async></script>
+</section>
+
+<style>
+  .comments { margin-top: 48px; }
+</style>

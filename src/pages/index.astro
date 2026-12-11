@@ -3,12 +3,21 @@ import PostList from '../components/PostList.astro';
 import Base from '../layouts/Base.astro';
 import { getAllPosts } from '../lib/posts';
 
-const posts = await getAllPosts();
+const all = await getAllPosts();
+const added = all.filter((post) => post.kind === 'new');
+const posts = all.filter((post) => post.kind === 'archive');
 const years = [...new Set(posts.map((post) => post.date.getUTCFullYear()))];
 ---
 
 <Base title="No Unicorns" description="Building software with AI agents, and Entity Framework Core." home>
   <p>Building software with AI agents, and Entity Framework Core. It isn't magic. It's engineering.</p>
+
+  {added.map((post) => (
+    <section>
+      <h2><a href={post.path}>{post.title}</a></h2>
+      <p>{post.entry.data.description}</p>
+    </section>
+  ))}
 
   {years.map((year) => (
     <section>
