@@ -5,6 +5,7 @@ import '@fontsource/source-sans-3/400.css';
 import '@fontsource/source-sans-3/600.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '../styles/global.css';
+import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
 
 interface Props {
@@ -19,14 +20,7 @@ const { title, description, home = false } = Astro.props;
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    {description && <meta name="description" content={description} />}
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <Head title={title} description={description} />
   </head>
   <body>
     <Header animate={home} />
