@@ -1,0 +1,47 @@
+/* One reading column under a masthead; wide content scrolls inside itself. */
+:root {
+  --bg: #eef0f3; --paper: #ffffff; --ink: #1b1e27; --dim: #5c6272; --rule: #d9dce3;
+  --pen: #c8272d; --link: #2456b8; --tint: #f3f4f7;
+  --display: 'Fraunces', Georgia, serif;
+  --body: 'Source Sans 3', system-ui, sans-serif;
+  --hand: 'Permanent Marker', cursive;
+  --mono: 'JetBrains Mono', Consolas, monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101218; --paper: #181b23; --ink: #eceef3; --dim: #9aa1b2; --rule: #2c313d;
+    --pen: #ff6b6b; --link: #8ab4ff; --tint: #20242e;
+  }
+  .astro-code, .astro-code span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1.125rem/1.6 var(--body); }
+a { color: var(--link); }
+a:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+.column { width: min(100% - 32px, 780px); margin-inline: auto; }
+main { padding: 28px 0 64px; }
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.25; text-wrap: balance; }
+h1 { font-size: 1.9rem; }
+h2 { font-size: 1.5rem; margin-top: 2em; }
+h3 { font-size: 1.2rem; }
+img, video { max-width: 100%; height: auto; }
+code { font-family: var(--mono); font-size: 0.85em; overflow-wrap: anywhere; }
+:not(pre) > code { background: var(--tint); padding: 1px 4px; border-radius: 3px; }
+pre { overflow-x: auto; padding: 14px 16px; border-radius: 6px; border: 1px solid var(--rule); line-height: 1.45; }
+pre code { overflow-wrap: normal; }
+table { display: block; overflow-x: auto; border-collapse: collapse; }
+th, td { border: 1px solid var(--rule); padding: 4px 10px; }
+blockquote { margin: 1em 0; padding: 0 0 0 16px; border-left: 4px solid var(--rule); color: var(--dim); }
+article { overflow-wrap: break-word; }
+.date { color: var(--dim); margin: 0; }
+.up-to-date { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--dim); font-size: 0.9rem; }
+
+/* Classes used by the raw HTML in posts written before the revamp. */
+.big-image { text-align: center; }
+.big-image img { max-width: 95%; border: 3px solid var(--rule); }
+.just-me { display: block; margin-inline: auto; width: 50%; border: 6px solid var(--rule); }
+.things-change { font-size: 0.85rem; color: var(--dim); }
+.backing-purple, .backing-blue { background: var(--tint); border-radius: 6px; padding: 4px 12px; margin-bottom: 12px; }
+.post-preview-10 { margin-left: 10px; }
+.post-preview-30 { margin-left: 24px; }

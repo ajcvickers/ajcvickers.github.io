@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
 import { getAllPosts, type Post } from '../lib/posts';
 
 export async function getStaticPaths() {
@@ -11,10 +12,13 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props as { post: Post };
 const { Content } = await render(post.entry);
+const { month, day, year } = post.entry.data;
 ---
 
-<!doctype html>
-<html lang="en">
-  <head><meta charset="utf-8" /><title>{post.title}</title></head>
-  <body><article><Content /></article></body>
-</html>
+<Base title={`${post.title} - No Unicorns`}>
+  <article><Content /></article>
+  <p class="up-to-date">
+    This page is up-to-date as of {month} {day}, {year}. Some things change. Some things stay the same.
+    <a href="/noggin/">Use your noggin.</a>
+  </p>
+</Base>

@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { distFile, fixtureLines, loadDist, normalizeText } from './helpers.mjs';
+
+const oldPosts = fixtureLines('live-urls.txt').filter((p) => p !== '/' && p !== '/about/');
+const htmlPages = readdirSync('dist', { recursive: true })
+  .filter((file) => file.endsWith('.html'))
+  .map((file) => '/' + file.replaceAll('\\', '/').replace(/index\.html$/, ''));
+const hrefs = ($, scope = 'a') => $(scope).map((_, a) => $(a).attr('href')).get();
+
+test('header reads No Unicorns, with the tagline', () => {
+  const $ = loadDist('/');
+  assert.equal($('header .name').attr('aria-label'), 'No Unicorns');
+  assert.equal(normalizeText($('header .tagline').text()), 'Just engineering.');
+});
+
+test('header links GitHub, Twitter and Bluesky, GitHub most prominently', () => {
+  const $ = loadDist('/');
+  assert.equal($('header .social a.primary').attr('href'), 'https://github.com/ajcvickers');
+  const links = hrefs($, 'header .social a');
+  assert.ok(links.includes('https://twitter.com/ajcvickers'));
+  assert.ok(links.includes('https://bsky.app/profile/ajcvickers.bsky.social'));
+});
+
+test('no page layout links LinkedIn or calls Twitter X', () => {
+  for (const urlPath of htmlPages) {
+    const $ = loadDist(urlPath);
+    $('article').remove();
+    for (const a of $('a').get()) {
+      assert.doesNotMatch($(a).attr('href') ?? '', /linkedin/i, urlPath);
+      assert.notEqual($(a).text().trim(), 'X', urlPath);
+    }
+  }
+});
+
+test('home lists every old post', () => {
+  const links = hrefs(loadDist('/'), 'main a');
+  assert.deepEqual(oldPosts.filter((p) => !links.includes(p)), []);
+});
+
+test('archive keeps the topic index', () => {
+  const links = hrefs(loadDist('/archive/'), 'main a');
+  assert.deepEqual(oldPosts.filter((p) => p !== '/noggin/' && !links.includes(p)), []);
+});
+
+test('about page exists and claims no Microsoft role', () => {
+  assert.doesNotMatch(loadDist('/about/')('main').text(), /Microsoft/);
+});
+
+test('there is a 404 page', () => {
+  assert.ok(existsSync(path.join('dist', '404.html')));
+});
+
+test('old posts end with their up-to-date note', () => {
+  const $ = loadDist('/2020/04/10/nimbus/');
+  assert.match(normalizeText($('.up-to-date').text()), /up-to-date as of April 10th, 2020\./);
+  assert.equal($('.up-to-date a').attr('href'), '/noggin/');
+  assert.equal($('article .up-to-date').length, 0);
+});

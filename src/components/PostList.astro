@@ -1,0 +1,18 @@
+---
+import type { Post } from '../lib/posts';
+
+const { posts } = Astro.props as { posts: Post[] };
+const day = (date: Date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+---
+
+<ul>
+  {posts.map((post) => (
+    <li><time datetime={post.date.toISOString()}>{day(post.date)}</time> <a href={post.path}>{post.title}</a></li>
+  ))}
+</ul>
+
+<style>
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { display: grid; grid-template-columns: 4.5em 1fr; gap: 12px; padding: 5px 0; }
+  time { color: var(--dim); }
+</style>
