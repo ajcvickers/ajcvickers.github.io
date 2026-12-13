@@ -13,16 +13,26 @@ const years = [...new Set(posts.map((post) => post.date.getUTCFullYear()))];
   <p>Building software with AI agents, and Entity Framework Core. It isn't magic. It's engineering.</p>
 
   {added.map((post) => (
-    <section>
+    <section class="card">
       <h2><a href={post.path}>{post.title}</a></h2>
       <p>{post.entry.data.description}</p>
     </section>
   ))}
 
   {years.map((year) => (
-    <section>
+    <section class="card">
       <h2>{year}</h2>
       <PostList posts={posts.filter((post) => post.date.getUTCFullYear() === year)} />
     </section>
   ))}
 </Base>
+
+<style>
+  .card {
+    background: var(--paper); border: 1px solid var(--rule); border-left: 6px solid var(--mustard);
+    border-radius: 12px; padding: 4px 20px 14px; margin-bottom: 16px;
+  }
+  .card:nth-of-type(3n + 1) { border-left-color: var(--pen); }
+  .card:nth-of-type(3n + 2) { border-left-color: var(--link); }
+  .card h2 { border: 0; padding: 0; margin: 0.6em 0 0.4em; }
+</style>

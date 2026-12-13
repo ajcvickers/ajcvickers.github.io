@@ -24,6 +24,13 @@ test('header links GitHub, Twitter and Bluesky, GitHub most prominently', () => 
   assert.ok(links.includes('https://bsky.app/profile/ajcvickers.bsky.social'));
 });
 
+test('every page links the archive and the feed from its footer', () => {
+  for (const urlPath of htmlPages) {
+    const links = hrefs(loadDist(urlPath), 'footer.foot a');
+    assert.deepEqual(links, ['/archive/', '/feed.xml'], urlPath);
+  }
+});
+
 test('no page layout links LinkedIn or calls Twitter X', () => {
   for (const urlPath of htmlPages) {
     const $ = loadDist(urlPath);

@@ -17,8 +17,11 @@ function entry(post: Post, site: URL) {
     ? `<content type="html" xml:base="${url}">${cdata(post.entry.rendered.html)}</content>`
     : `<summary>${escape(post.kind === 'new' ? post.entry.data.description : post.title)}</summary>`;
   const date = post.date.toISOString();
+  // Old posts fall under the feed's author; new ones name their own.
+  const authors =
+    post.kind === 'new' ? post.entry.data.authors.map((name) => `<author><name>${escape(name)}</name></author>\n`).join('') : '';
   return `<entry>
-<title>${escape(post.title)}</title>
+${authors}<title>${escape(post.title)}</title>
 <link href="${url}" rel="alternate" type="text/html"/>
 <published>${date}</published>
 <updated>${date}</updated>
