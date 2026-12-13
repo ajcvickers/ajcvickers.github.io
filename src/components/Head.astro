@@ -2,9 +2,12 @@
 interface Props {
   title: string;
   description?: string;
+  /** A 1200x630 PNG for link previews. Social sites do not show SVG. */
+  image?: string;
+  imageAlt?: string;
 }
 
-const { title, description } = Astro.props;
+const { title, description, image = '/assets/share.png', imageAlt = 'No Unicorns. Only engineering.' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -17,6 +20,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 {description && <meta property="og:description" content={description} />}
 <meta property="og:url" content={canonical} />
 <meta property="og:site_name" content="No Unicorns" />
+<meta property="og:image" content={new URL(image, Astro.site)} />
+<meta property="og:image:alt" content={imageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="alternate" type="application/atom+xml" title="No Unicorns" href="/feed.xml" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />

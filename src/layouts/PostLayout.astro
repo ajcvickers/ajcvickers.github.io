@@ -6,15 +6,17 @@ interface Props {
   title: string;
   date: Date;
   description: string;
+  image?: string;
+  imageAlt?: string;
   authors: string[];
   comments: boolean;
 }
 
-const { title, date, description, authors, comments } = Astro.props;
+const { title, date, description, image, imageAlt, authors, comments } = Astro.props;
 const longDate = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
-<Base title={`${title} - No Unicorns`} description={description}>
+<Base title={`${title} - No Unicorns`} description={description} image={image} imageAlt={imageAlt}>
   <article>
     <h1>{title}</h1>
     <p class="date">{longDate} · {new Intl.ListFormat('en-GB').format(authors)}</p>

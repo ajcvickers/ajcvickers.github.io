@@ -3,6 +3,8 @@ title: "EF Core, Dapper or ADO.NET when AI writes the code?"
 date: 2026-12-13 12:00
 description: Three AI agents built the same API with three data access libraries. With a simple model and a tight spec, the results came out much alike.
 authors: [Arthur Vickers, Claude]
+image: /assets/efcore-dapper-adonet-ai/share.png
+imageAlt: Three robots labelled EF Core, Dapper and ADO.NET, each in front of an identical toolshed
 ---
 
 ![Three robots labelled EF Core, Dapper and ADO.NET, each standing in front of an identical toolshed](/assets/efcore-dapper-adonet-ai/sheds.svg)

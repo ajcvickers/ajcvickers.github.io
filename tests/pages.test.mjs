@@ -72,3 +72,24 @@ test('the web app manifest uses the new name', () => {
   assert.equal(manifest.name, 'No Unicorns');
   assert.equal(manifest.short_name, 'No Unicorns');
 });
+
+test('every page offers a large picture for link previews', () => {
+  for (const urlPath of htmlPages) {
+    const $ = loadDist(urlPath);
+    assert.equal($('meta[name="twitter:card"]').attr('content'), 'summary_large_image', urlPath);
+    assert.ok($('meta[property="og:image:alt"]').attr('content'), urlPath);
+    const image = $('meta[property="og:image"]').attr('content') ?? '';
+    assert.match(image, /^https:\/\/blog\.oneunicorn\.com\/.+\.png$/, urlPath);
+    // A PNG holds its width and height at bytes 16 to 23.
+    const png = readFileSync(distFile(new URL(image).pathname));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], image);
+  }
+});
+
+test('a post with its own picture shares that one', () => {
+  const $ = loadDist('/2026/12/13/efcore-dapper-adonet-ai/');
+  assert.equal(
+    $('meta[property="og:image"]').attr('content'),
+    'https://blog.oneunicorn.com/assets/efcore-dapper-adonet-ai/share.png',
+  );
+});

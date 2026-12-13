@@ -27,6 +27,8 @@ const posts = defineCollection({
     title: z.string(),
     date,
     description: z.string(),
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
     authors: z.array(z.string()).min(1),
     draft: z.boolean().default(false),
     comments: z.boolean().default(true),

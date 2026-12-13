@@ -12,16 +12,18 @@ import Footer from '../components/Footer.astro';
 interface Props {
   title: string;
   description?: string;
+  image?: string;
+  imageAlt?: string;
   home?: boolean;
 }
 
-const { title, description, home = false } = Astro.props;
+const { title, description, image, imageAlt, home = false } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <Head title={title} description={description} />
+    <Head title={title} description={description} image={image} imageAlt={imageAlt} />
   </head>
   <body>
     <Header animate={home} />

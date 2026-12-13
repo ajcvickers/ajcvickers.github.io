@@ -9,8 +9,8 @@ const posts = all.filter((post) => post.kind === 'archive');
 const years = [...new Set(posts.map((post) => post.date.getUTCFullYear()))];
 ---
 
-<Base title="No Unicorns" description="Building software with AI agents, and Entity Framework Core." home>
-  <p>Building software with AI agents, and Entity Framework Core. It isn't magic. It's engineering.</p>
+<Base title="No Unicorns" description="Building software with AI agents." home>
+  <p>Building software with AI agents. No magic. Only engineering.</p>
 
   {added.map((post) => (
     <section class="card">
