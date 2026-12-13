@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -8 620 532" width="620" height="532" role="img" aria-label="Dapper: layers, with every SQL statement in query classes"><style>
+  text { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #1d2433; }
+  .head { font-size: 14px; font-weight: 700; fill: #1f3a63; }
+  .name { font-size: 17px; font-weight: 700; }
+  .sub { font-size: 15px; fill: #4a5368; }
+  .obj { font-size: 15px; font-weight: 700; }
+  .panel { fill: #dfe8f6; stroke: #b7c8e4; stroke-width: 1.5; }
+  .box { fill: #ffffff; stroke: #6f8fc4; stroke-width: 2; }
+  .lib { fill: #1f5fae; stroke: #e8ad3c; stroke-width: 4; }
+  .on-lib { fill: #ffffff; }
+  .db { fill: #fbe3a6; stroke: #c98f1f; stroke-width: 2; }
+  .out { fill: #d3eee8; stroke: #3f9e8e; stroke-width: 2; }
+  .line { stroke: #c8412f; stroke-width: 2.5; fill: none; }
+  .tip { fill: #c8412f; }
+  @media (prefers-color-scheme: dark) {
+    text, .name, .obj { fill: #eceff6; }
+    .head { fill: #cfe0ff; }
+    .sub { fill: #b6c0d6; }
+    .panel { fill: #15223a; stroke: #2c3f63; }
+    .box { fill: #1d2a45; stroke: #5b7bb5; }
+    .lib { fill: #2a64b0; stroke: #e8ad3c; }
+    .on-lib { fill: #ffffff; }
+    .db { fill: #4a3a17; stroke: #c98f1f; }
+    .out { fill: #173d3a; stroke: #3f9e8e; }
+    .line { stroke: #ff8a73; }
+    .tip { fill: #ff8a73; }
+  }
+</style><rect class="panel" x="-9" y="-7" width="618" height="530" rx="14"/><text x="4" y="20" class="head" text-anchor="start">The request goes down</text><text x="508.0" y="20" class="head" text-anchor="middle">A row comes back up</text><rect class="box" x="4" y="34" width="388" height="76" rx="8"/><text x="18" y="58" class="name" text-anchor="start">Endpoint filter</text><text x="18" y="80" class="sub" text-anchor="start">Owns the request's transaction: commits</text><text x="18" y="99" class="sub" text-anchor="start">or rolls back. Idempotency keys.</text><rect class="box" x="4" y="134" width="388" height="76" rx="8"/><text x="18" y="158" class="name" text-anchor="start">ReservationsEndpoints.cs</text><text x="18" y="180" class="sub" text-anchor="start">All the reservation endpoints. Reads the</text><text x="18" y="199" class="sub" text-anchor="start">input and calls the classes below.</text><path class="line" d="M198.0 110 V128"/><path class="tip" d="M193.0 126 L198.0 134 L203.0 126 Z"/><rect class="box" x="4" y="234" width="388" height="76" rx="8"/><text x="18" y="258" class="name" text-anchor="start">Booking</text><text x="18" y="280" class="sub" text-anchor="start">Locks, checks the rules and inserts.</text><text x="18" y="299" class="sub" text-anchor="start">Siblings: ToolCatalog, Checkout.</text><path class="line" d="M198.0 210 V228"/><path class="tip" d="M193.0 226 L198.0 234 L203.0 226 Z"/><rect class="lib" x="4" y="334" width="388" height="76" rx="8"/><text x="18" y="358" class="name on-lib" text-anchor="start">ReservationQueries, ToolQueries, …</text><text x="18" y="380" class="sub on-lib" text-anchor="start">The feature queries live in these.</text><text x="18" y="399" class="sub on-lib" text-anchor="start">Dapper fills the objects.</text><path class="line" d="M198.0 310 V328"/><path class="tip" d="M193.0 326 L198.0 334 L203.0 326 Z"/><rect class="db" x="4" y="434" width="388" height="76" rx="8"/><text x="18" y="458" class="name" text-anchor="start">PostgreSQL</text><text x="18" y="480" class="sub" text-anchor="start">Hand-written .sql migrations and</text><text x="18" y="499" class="sub" text-anchor="start">a small migrator.</text><path class="line" d="M198.0 410 V428"/><path class="tip" d="M193.0 426 L198.0 434 L203.0 426 Z"/><rect class="out" x="418" y="434" width="178" height="76" rx="8"/><text x="508.0" y="477.0" class="obj" text-anchor="middle">table row</text><rect class="out" x="418" y="334" width="178" height="76" rx="8"/><text x="508.0" y="370.0" class="obj" text-anchor="middle">ReservationRow</text><text x="508.0" y="390.0" class="sub" text-anchor="middle">matched by name</text><path class="line" d="M508.0 434 V416"/><path class="tip" d="M503.0 418 L508.0 410 L513.0 418 Z"/><rect class="out" x="418" y="134" width="178" height="76" rx="8"/><text x="508.0" y="170.0" class="obj" text-anchor="middle">…Resource</text><text x="508.0" y="190.0" class="sub" text-anchor="middle">From(row)</text><path class="line" d="M508.0 334 V216"/><path class="tip" d="M503.0 218 L508.0 210 L513.0 218 Z"/><rect class="out" x="418" y="34" width="178" height="76" rx="8"/><text x="508.0" y="77.0" class="obj" text-anchor="middle">JSON</text><path class="line" d="M508.0 134 V116"/><path class="tip" d="M503.0 118 L508.0 110 L513.0 118 Z"/></svg>
