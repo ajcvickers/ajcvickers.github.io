@@ -1,0 +1,51 @@
+---
+// The typical query, native as a share of each baseline (geometric mean of the per-query ratios).
+import { compare, geometricMean, percent, type BenchRow } from '../lib/bench';
+
+const { rows } = Astro.props as { rows: BenchRow[] };
+
+const groups = [
+  { baseline: 'wrapped', label: 'Against EF Core today (wrapped-driver LINQ)' },
+  { baseline: 'driver', label: 'Against hand-written driver code' },
+] as const;
+
+const data = groups.map(({ baseline, label }) => {
+  const used = compare(rows, baseline);
+  return {
+    label,
+    bars: [
+      { name: 'Time', ratio: geometricMean(used.map((row) => row.ratio.time)) },
+      { name: 'Memory', ratio: geometricMean(used.map((row) => row.ratio.memory)) },
+    ],
+  };
+});
+---
+
+<figure class="chart headline">
+  <figcaption>The typical query with native LINQ, as a share of each baseline. Lower is better.</figcaption>
+  {data.map((group) => (
+    <div class="group">
+      <p>{group.label}</p>
+      {group.bars.map((bar) => (
+        <div class="row">
+          <span>{bar.name}</span>
+          <span class="track"><span class="bar" style={`width: ${bar.ratio * 100}%`} /></span>
+          <strong>{percent(bar.ratio)}</strong>
+        </div>
+      ))}
+    </div>
+  ))}
+  <p class="key">The full width of each track is the baseline, 100%.</p>
+</figure>
+
+<style>
+  .chart { --good: #1f5fae; margin: 1.5em 0; padding: 14px 18px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; }
+  @media (prefers-color-scheme: dark) { .chart { --good: #5598e7; } }
+  figcaption { font-weight: 600; }
+  .group p { margin: 14px 0 4px; }
+  .row { display: grid; grid-template-columns: 5em 1fr 3em; align-items: center; gap: 10px; padding: 3px 0; }
+  .track { display: block; height: 16px; background: var(--tint); border-radius: 0 4px 4px 0; }
+  .bar { display: block; height: 100%; background: var(--good); border-radius: 0 4px 4px 0; }
+  .row strong { text-align: right; }
+  .key { margin: 10px 0 0; color: var(--dim); font-size: 0.85rem; }
+</style>

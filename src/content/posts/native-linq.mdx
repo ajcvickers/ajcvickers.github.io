@@ -1,0 +1,158 @@
+---
+title: Faster LINQ translation in the MongoDB EF Core provider
+date: 2026-12-14 12:00
+description: The provider can now translate LINQ to MongoDB itself. In our benchmarks the typical query is 33% faster and allocates 68% less memory.
+authors: [Arthur Vickers, Damien Guard]
+image: /assets/native-linq/share.png
+imageAlt: Before, three robots pass a LINQ query along to MongoDB; now, one robot sends it straight there
+---
+
+import Callout from '../../components/Callout.astro';
+import HeadlineBars from '../../components/HeadlineBars.astro';
+import RatioChart from '../../components/RatioChart.astro';
+import ResultsTable from '../../components/ResultsTable.astro';
+import results from './native-linq/data.json';
+
+![Before, three robots pass a LINQ query along to MongoDB: EF Core, a rewriter and the driver's LINQ. Now, one EF Core robot sends it straight there.](/assets/native-linq/opening.svg)
+
+The MongoDB EF Core provider can now optionally translate LINQ queries directly, rather than using the driver's LINQ implementation. Compared to today, a typical query is 33% faster and allocates 68% less memory.
+
+## Why we hadn't done this before
+
+An Entity Framework provider has a number of parts, and the most significant one translates LINQ queries. You could say that every EF provider is a LINQ provider and then some.
+
+LINQ providers are notoriously complicated to build, because they work from expression trees and the range of possible queries is open-ended. The MongoDB C# Driver had only just released its new V3 LINQ provider, a multi-year effort, when we started on the MongoDB EF Core provider.
+
+Given how much there was to do, and when we wanted to ship, we took a shortcut: we let the V3 LINQ provider do the bulk of the query translation, and added some tricks to cover the differences between what EF wanted and what V3 could do.
+
+That worked well for us. But as we reached the last of the features, such as `Include`, joins and group by, it got harder and harder to paper over the differences between how the driver's LINQ worked and how EF wanted it to work. So we've written our own.
+
+## Try it: native-only mode
+
+```csharp
+optionsBuilder.UseMongoDB(connectionString, "shop", mongo =>
+    mongo.UseQueryProvider(MongoQueryProvider.NativeOnly));
+```
+
+There is also a `Native` mode, which uses the new translator when it can and falls back to the driver-based one when it needs to. That gives you a good mix of speed and compatibility.
+
+<Callout title="Please try it on your code!">
+
+Run your tests under `NativeOnly` and [file an issue](https://jira.mongodb.org/projects/EF/) for any query that fails, including the query and the exception.
+
+</Callout>
+
+## How much faster?
+
+We benchmarked 70+ query shapes against 10,000-document collections, comparing three things:
+
+- **EF Core, wrapped-driver LINQ**: what the provider does today
+- **EF Core, native LINQ**: the new implementation
+- **Driver-only LINQ**: hand-written driver code with no EF Core at all
+
+<HeadlineBars rows={results} />
+
+Against the existing EF Core provider, the typical query is 33% faster and allocates 68% less memory, and it is faster in 77 of 78 shapes. The best shapes are far better: an owned-collection projection goes from 268 ms to 43 ms (6.2× faster) and from 110 MB to 4.3 MB allocated (25× less).
+
+Against the raw driver, which has no EF Core in the way, native EF Core is 15% faster and allocates 49% less on the typical query. That sounds odd for a layer built on top of the driver. The provider's compiled shaper knows exactly which shape it is reading, so it can do less work per row than general-purpose deserialization. The next sections show where the savings come from.
+
+## What happens to a query
+
+Let's follow one query through translation and execution to see what has changed. It filters on a nested owned entity, includes a reference, sorts and pages:
+
+```csharp
+var orders = await db.Orders.AsNoTracking()
+    .Where(o => o.Shipping.Address.Zip > 10_500 && o.Code != null)
+    .Include(o => o.Account)
+    .OrderByDescending(o => o.Shipping.Address.City)
+    .ThenBy(o => o.Id)
+    .Skip(50).Take(1500)
+    .ToListAsync();
+```
+
+![Before, the provider rewrote the query for the driver and the driver translated it on every run, and each result went through a BsonDocument. Now the pipeline is built once per query shape and results are read straight from the cursor.](/assets/native-linq/pipeline.svg)
+
+### What used to happen
+
+In the old implementation the driver's translation wasn't cached, so each of the following steps is needed every time the query is executed:
+
+1. EF Core expands navigations and the `Include` into embedded references or joins.
+2. EF Core's expression tree is rewritten to a form the driver understands.
+3. The driver translates that tree to an aggregation pipeline.
+4. The server runs the pipeline and the driver returns each result as a BSON document.
+5. The provider builds an in-memory `BsonDocument` for the returned data, then walks it to create objects and set values.
+
+### What happens now
+
+EF Core query caching and materialization means a lot of the work moves to compile time, or disappears:
+
+1. **Translate once.** EF Core caches by query shape and translates the LINQ query only once per shape. The cached shape is parameterized for reuse.
+2. **Decide, then lower.** A gate checks whether the whole query can be represented natively. If any step can't be, it declines and the query takes the driver path. The native query is then lowered to pipeline stages (`$match`, `$lookup`, `$set`, `$sort`, `$skip`, `$limit`).
+3. **Render a template.** The stages are rendered once to parameterized MQL.
+4. **Per execution binding.** The template is cloned and populated from parameters, and the MQL is executed.
+5. **Read in one pass.** The dynamically compiled shaper uses the cursor to directly create objects. No actual BSON representation outside the stream is ever built.
+
+### Where the work went
+
+For this query, native takes 35 ms and allocates 3.4 MB. Wrapped-driver LINQ takes 68 ms and allocates 17.6 MB. The raw driver takes 49 ms and allocates 6.0 MB. Here is where the difference comes from:
+
+| Work | Before | Now |
+|---|---|---|
+| Rewriting EF Core's tree for the driver | every execution | never |
+| The driver's own LINQ translation | every execution | never |
+| Building the pipeline | every execution | once; per run only a template clone and parameter substitution |
+| A `BsonDocument` DOM per row | allocated, walked, discarded | not built; the reader streams off the cursor |
+| Element names while reading | a `string` allocated for each field of each row | matched against a prebuilt trie of the entity's field names, no allocation |
+| `Include` fix-up | generic per-include bookkeeping per entity | only the work the entity actually needs |
+| The `Include`'s `$lookup` | followed by `$unwind`, which pushed the server onto a slower path in our measurements | `$lookup` plus `$set` for a reference on `_id`, which stayed on the fast path |
+
+Some of these are fixed costs paid per query, and some are paid per row. The per-row ones add up in the big result sets, which is where the memory savings of 5× to 25× come from.
+
+The materializer is worth one more example, since memory is where the largest gains are. When we first built the streaming reader, a simple scalar projection over 10,000 rows allocated 4,162 KB. The cause was code that carefully recovered from documents that don't match the EF Core model. Rather than make that cheaper, we deleted it: if the data in the database doesn't comply with the EF Core model, then the shape you've told EF Core about is wrong, and protecting against that on every row is expensive. The same query now allocates 435 KB, with the run time unchanged at around 10 ms.
+
+### What stays the same
+
+This is the same EF Core: change tracking, identity resolution, `Include`, value converters and your `DbContext` code are all unchanged. Only the box between your LINQ and the wire has been replaced. The things we'd check on your side are in `BREAKING-CHANGES.md`.
+
+## How it was built
+
+The native translator took about 8 person-weeks of Arthur's time, spent directing a team of AI agents that did the implementation. Arthur's talk at .NET Sheffield covers how that went, including what didn't work:
+
+**[Building an EF Core LINQ Provider for MongoDB with Claude Code](https://www.youtube.com/watch?v=2RuFKqSVV88)**
+
+## Detailed results
+
+### How we measured
+
+- BenchmarkDotNet with 3 warmup and 10 measured iterations, with the memory diagnoser, in Release for EF Core 10.
+- Collections of 10,000 documents for the flat and projection shapes, with 200 accounts and wider or nested entities in the extended shapes.
+- **Execution time** is the mean per query. **Memory** is managed allocation per query.
+- For the EF Core comparison, async rows are excluded, since the wrapped-driver path doesn't really support them. For the driver-only comparison, tracked queries are excluded, since the raw driver does no tracking.
+- "Typical query" is the geometric mean of the per-query ratios, so a query that halves and one that doubles cancel out. Treat small differences between runs as noise.
+- Run on October 31, 2026, on an AMD Ryzen Threadripper PRO 5975WX (32 cores, 256 GB RAM) with Windows 11 Pro. The server was MongoDB 8.3, a single-node replica set from the `mongodb/mongodb-atlas-local` Docker image on the same machine.
+
+These are single queries against a server on the same machine. We didn't measure over a real network, where time spent on the wire would be a bigger part of each query, or under concurrent load.
+
+### Native vs EF Core wrapped-driver LINQ
+
+<RatioChart rows={results} baseline="wrapped" measure="time" title="Execution time against wrapped-driver LINQ" baselineName="wrapped-driver LINQ" />
+
+<RatioChart rows={results} baseline="wrapped" measure="memory" title="Memory allocated against wrapped-driver LINQ" baselineName="wrapped-driver LINQ" />
+
+<ResultsTable rows={results} baseline="wrapped" baselineName="Wrapped" />
+
+### Native vs driver-only LINQ
+
+Native EF Core as a percentage of hand-written driver code, with EF Core features such as change tracking excluded from the comparison.
+
+<RatioChart rows={results} baseline="driver" measure="time" title="Execution time against driver-only LINQ" baselineName="driver-only LINQ" />
+
+<RatioChart rows={results} baseline="driver" measure="memory" title="Memory allocated against driver-only LINQ" baselineName="driver-only LINQ" />
+
+Most queries are within noise or faster. 13 of the 73 allocate more than the raw driver, by 22% at most. These are mostly small queries where EF Core's per-query fixed cost (the `DbContext` service scope and query compilation machinery) dominates, for example 32 KB against 29 KB for `FirstById`. The table shows every query, including the ones where native is slower.
+
+<ResultsTable rows={results} baseline="driver" baselineName="Driver" />
+
+## What's next
+
+Native stays opt-in in 11.0, so existing apps are unaffected until you choose it. Run your tests under `NativeOnly`, tell us what falls back or throws, and we'll close the gaps.

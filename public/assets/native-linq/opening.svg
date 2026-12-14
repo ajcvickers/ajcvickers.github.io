@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 380" font-family="Segoe UI, Arial, sans-serif"><rect width="780" height="380" rx="14" fill="#cfe4e4"/><circle cx="626" cy="32" r="18" fill="#f7c95c"/><path d="M0 148 Q390 138 780 148 V190 H0Z" fill="#9dbb7a"/><path d="M0 338 Q390 328 780 338 V366 Q780 380 766 380 H14 Q0 380 0 366Z" fill="#9dbb7a"/><g stroke="#2b2a3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="16" width="74" height="26" rx="13" fill="#2b2a3a" stroke="none"/><text x="53" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" stroke="none">Before</text><g transform="translate(30 76)"><rect width="64" height="48" rx="6" fill="#4d7fb8"/>
+<text x="32" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" stroke="none">LINQ</text></g><path d="M102 100 H152" fill="none" stroke="#c8603c" stroke-width="5"/><path d="M148 91 L160 100 L148 109 Z" fill="#c8603c" stroke="none"/><g transform="translate(182 46)">
+<path d="M38 4 V-12" fill="none"/><circle cx="38" cy="-15" r="5" fill="#f2b632"/>
+<rect x="12" y="4" width="52" height="42" rx="10" fill="#8b78c4"/>
+<circle cx="27" cy="22" r="7" fill="#fff"/><circle cx="49" cy="22" r="7" fill="#fff"/>
+<circle cx="29" cy="23" r="3" fill="#2b2a3a" stroke="none"/><circle cx="51" cy="23" r="3" fill="#2b2a3a" stroke="none"/>
+<path d="M27 35 Q38 42 49 35" fill="none"/>
+<rect x="18" y="49" width="40" height="34" rx="7" fill="#8b78c4"/>
+<path d="M18 58 L2 66 M58 58 L74 66 M28 83 V94 M48 83 V94" fill="none" stroke-width="7"/>
+<path d="M20 95 H34 M42 95 H56" fill="none" stroke-width="8"/>
+<rect x="-12" y="103" width="100" height="24" rx="12" fill="#fdf6e3"/>
+<text x="38" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#2b2a3a" stroke="none">EF Core</text></g><path d="M276 100 H316" fill="none" stroke="#c8603c" stroke-width="5"/><path d="M312 91 L324 100 L312 109 Z" fill="#c8603c" stroke="none"/><g transform="translate(346 46)">
+<path d="M38 4 V-12" fill="none"/><circle cx="38" cy="-15" r="5" fill="#f2b632"/>
+<rect x="12" y="4" width="52" height="42" rx="10" fill="#e08a5b"/>
+<circle cx="27" cy="22" r="7" fill="#fff"/><circle cx="49" cy="22" r="7" fill="#fff"/>
+<circle cx="29" cy="23" r="3" fill="#2b2a3a" stroke="none"/><circle cx="51" cy="23" r="3" fill="#2b2a3a" stroke="none"/>
+<path d="M27 35 Q38 42 49 35" fill="none"/>
+<rect x="18" y="49" width="40" height="34" rx="7" fill="#e08a5b"/>
+<path d="M18 58 L2 66 M58 58 L74 66 M28 83 V94 M48 83 V94" fill="none" stroke-width="7"/>
+<path d="M20 95 H34 M42 95 H56" fill="none" stroke-width="8"/>
+<rect x="-12" y="103" width="100" height="24" rx="12" fill="#fdf6e3"/>
+<text x="38" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#2b2a3a" stroke="none">Rewriter</text></g><path d="M440 100 H480" fill="none" stroke="#c8603c" stroke-width="5"/><path d="M476 91 L488 100 L476 109 Z" fill="#c8603c" stroke="none"/><g transform="translate(510 46)">
+<path d="M38 4 V-12" fill="none"/><circle cx="38" cy="-15" r="5" fill="#f2b632"/>
+<rect x="12" y="4" width="52" height="42" rx="10" fill="#5fa89a"/>
+<circle cx="27" cy="22" r="7" fill="#fff"/><circle cx="49" cy="22" r="7" fill="#fff"/>
+<circle cx="29" cy="23" r="3" fill="#2b2a3a" stroke="none"/><circle cx="51" cy="23" r="3" fill="#2b2a3a" stroke="none"/>
+<path d="M27 35 Q38 42 49 35" fill="none"/>
+<rect x="18" y="49" width="40" height="34" rx="7" fill="#5fa89a"/>
+<path d="M18 58 L2 66 M58 58 L74 66 M28 83 V94 M48 83 V94" fill="none" stroke-width="7"/>
+<path d="M20 95 H34 M42 95 H56" fill="none" stroke-width="8"/>
+<rect x="-12" y="103" width="100" height="24" rx="12" fill="#fdf6e3"/>
+<text x="38" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#2b2a3a" stroke="none">Driver LINQ</text></g><path d="M604 100 H654" fill="none" stroke="#c8603c" stroke-width="5"/><path d="M650 91 L662 100 L650 109 Z" fill="#c8603c" stroke="none"/><g transform="translate(668 56)" fill="#f2c14e">
+<path d="M0 12 V76 C0 84 22 90 45 90 S90 84 90 76 V12"/><ellipse cx="45" cy="12" rx="45" ry="12"/>
+<path d="M0 34 C0 42 22 48 45 48 S90 42 90 34 M0 56 C0 64 22 70 45 70 S90 64 90 56" fill="none"/>
+<text x="45" y="112" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2a3a" stroke="none">MongoDB</text></g><rect x="16" y="206" width="74" height="26" rx="13" fill="#2b2a3a" stroke="none"/><text x="53" y="224" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" stroke="none">Now</text><g transform="translate(30 266)"><rect width="64" height="48" rx="6" fill="#4d7fb8"/>
+<text x="32" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" stroke="none">LINQ</text></g><path d="M102 290 H152" fill="none" stroke="#c8603c" stroke-width="5"/><path d="M148 281 L160 290 L148 299 Z" fill="#c8603c" stroke="none"/><g transform="translate(182 236)">
+<path d="M38 4 V-12" fill="none"/><circle cx="38" cy="-15" r="5" fill="#f2b632"/>
+<rect x="12" y="4" width="52" height="42" rx="10" fill="#8b78c4"/>
+<circle cx="27" cy="22" r="7" fill="#fff"/><circle cx="49" cy="22" r="7" fill="#fff"/>
+<circle cx="29" cy="23" r="3" fill="#2b2a3a" stroke="none"/><circle cx="51" cy="23" r="3" fill="#2b2a3a" stroke="none"/>
+<path d="M27 35 Q38 42 49 35" fill="none"/>
+<rect x="18" y="49" width="40" height="34" rx="7" fill="#8b78c4"/>
+<path d="M18 58 L2 66 M58 58 L74 66 M28 83 V94 M48 83 V94" fill="none" stroke-width="7"/>
+<path d="M20 95 H34 M42 95 H56" fill="none" stroke-width="8"/>
+<rect x="-12" y="103" width="100" height="24" rx="12" fill="#fdf6e3"/>
+<text x="38" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#2b2a3a" stroke="none">EF Core</text></g><path d="M276 290 H654" fill="none" stroke="#c8603c" stroke-width="5"/><path d="M650 281 L662 290 L650 299 Z" fill="#c8603c" stroke="none"/><g transform="translate(668 246)" fill="#f2c14e">
+<path d="M0 12 V76 C0 84 22 90 45 90 S90 84 90 76 V12"/><ellipse cx="45" cy="12" rx="45" ry="12"/>
+<path d="M0 34 C0 42 22 48 45 48 S90 42 90 34 M0 56 C0 64 22 70 45 70 S90 64 90 56" fill="none"/>
+<text x="45" y="112" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2a3a" stroke="none">MongoDB</text></g></g></svg>

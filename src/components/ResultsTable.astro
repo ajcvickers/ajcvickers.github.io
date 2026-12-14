@@ -1,0 +1,42 @@
+---
+// Every query behind a comparison, sorted by time ratio, closed until asked for.
+import { compare, memory, milliseconds, percent, type Baseline, type BenchRow } from '../lib/bench';
+
+interface Props {
+  rows: BenchRow[];
+  baseline: Baseline;
+  baselineName: string;
+}
+
+const { rows, baseline, baselineName } = Astro.props;
+const sorted = compare(rows, baseline).sort((a, b) => a.ratio.time - b.ratio.time);
+---
+
+<details>
+  <summary>All {sorted.length} queries against {baselineName}</summary>
+  <table>
+    <thead>
+      <tr><th>Query</th><th>Native (ms)</th><th>{baselineName} (ms)</th><th>Time</th><th>Native (mem)</th><th>{baselineName} (mem)</th><th>Memory</th></tr>
+    </thead>
+    <tbody>
+      {sorted.map((row) => (
+        <tr>
+          <td>{row.query}</td>
+          <td>{milliseconds(row.native[0])}</td>
+          <td>{milliseconds(row.base[0])}</td>
+          <td>{percent(row.ratio.time)}</td>
+          <td>{memory(row.native[1])}</td>
+          <td>{memory(row.base[1])}</td>
+          <td>{percent(row.ratio.memory)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</details>
+
+<style>
+  details { margin: 1em 0; }
+  summary { cursor: pointer; color: var(--link); font-weight: 600; }
+  table { margin-top: 10px; font-size: 0.85rem; }
+  td:not(:first-child) { text-align: right; white-space: nowrap; }
+</style>

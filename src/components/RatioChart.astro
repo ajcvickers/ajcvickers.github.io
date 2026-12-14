@@ -1,0 +1,104 @@
+---
+// One bar per query: native as a share of the baseline, sorted. Hover, tap or use the arrow keys to read a bar.
+import { compare, measures, memory, milliseconds, percent, type Baseline, type BenchRow, type Measure } from '../lib/bench';
+
+interface Props {
+  rows: BenchRow[];
+  baseline: Baseline;
+  measure: Measure;
+  title: string;
+  baselineName: string;
+}
+
+const { rows, baseline, measure, title, baselineName } = Astro.props;
+const top = 1.25; // the same scale on every chart, so they can be compared
+const format = measure === 'time' ? (value: number) => `${milliseconds(value)} ms` : memory;
+const bars = compare(rows, baseline)
+  .sort((a, b) => a.ratio[measure] - b.ratio[measure])
+  .map((row) => ({
+    ratio: row.ratio[measure],
+    text: `${row.query}: ${percent(row.ratio[measure])} (${format(row.native[measures[measure]])} against ${format(row.base[measures[measure]])})`,
+  }));
+const over = bars.filter((bar) => bar.ratio > 1).length;
+const summary = `${title}. ${bars.length} queries, from ${percent(bars[0].ratio)} to ${percent(bars.at(-1)!.ratio)} of ${baselineName}; ${over} above 100%.`;
+---
+
+<ratio-chart class="chart">
+  <p class="title">{title}</p>
+  <p class="sub">Native as a share of {baselineName}. One bar per query, {bars.length} in all. Lower is better.</p>
+  <div class="frame">
+    <div class="axis" aria-hidden="true">
+      {[0, 0.5, 1].map((tick) => <span style={`bottom: ${(tick / top) * 100}%`}>{percent(tick)}</span>)}
+    </div>
+    <div class="plot" tabindex="0" role="img" aria-label={`${summary} Use the arrow keys to read each bar.`}>
+      {[0, 0.5].map((tick) => <i class="grid" style={`bottom: ${(tick / top) * 100}%`} />)}
+      {bars.map((bar) => (
+        <span class="slot" data-text={bar.text}>
+          <span class:list={['bar', { over: bar.ratio > 1 }]} style={`height: ${(bar.ratio / top) * 100}%`} />
+        </span>
+      ))}
+      <i class="grid base" style={`bottom: ${(1 / top) * 100}%`} />
+    </div>
+  </div>
+  <p class="readout" aria-live="polite">{over ? `Red bars: ${over} ${over === 1 ? 'query' : 'queries'} where native costs more.` : 'No query costs more with native.'}</p>
+</ratio-chart>
+
+<script>
+  class RatioChart extends HTMLElement {
+    connectedCallback() {
+      const plot = this.querySelector<HTMLElement>('.plot')!;
+      const readout = this.querySelector<HTMLElement>('.readout')!;
+      const slots = [...plot.querySelectorAll<HTMLElement>('.slot')];
+      const resting = readout.textContent;
+      let current = -1;
+
+      const show = (index: number) => {
+        slots[current]?.classList.remove('on');
+        current = index;
+        slots[current]?.classList.add('on');
+        readout.textContent = slots[current]?.dataset.text ?? resting;
+      };
+
+      // The whole column is the target, so short bars are as easy to hit as tall ones.
+      const at = (event: PointerEvent) => {
+        const box = plot.getBoundingClientRect();
+        const index = Math.floor(((event.clientX - box.left) / box.width) * slots.length);
+        show(Math.min(Math.max(index, 0), slots.length - 1));
+      };
+      plot.addEventListener('pointermove', at);
+      plot.addEventListener('pointerdown', at);
+      plot.addEventListener('pointerleave', (event) => event.pointerType === 'mouse' && show(-1));
+      plot.addEventListener('blur', () => show(-1));
+      plot.addEventListener('keydown', (event) => {
+        const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        show(Math.min(Math.max(current + step, 0), slots.length - 1));
+      });
+    }
+  }
+  customElements.define('ratio-chart', RatioChart);
+</script>
+
+<style>
+  .chart { --good: #1f5fae; --bad: #c8412f; display: block; margin: 1.5em 0; padding: 14px 18px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; }
+  @media (prefers-color-scheme: dark) { .chart { --good: #5598e7; --bad: #e66767; } }
+  .title { margin: 0; font-weight: 600; }
+  .sub { margin: 0 0 14px; color: var(--dim); font-size: 0.85rem; }
+  .frame { display: flex; gap: 8px; }
+  .axis { position: relative; width: 3em; font-size: 0.75rem; color: var(--dim); }
+  .axis span { position: absolute; right: 0; transform: translateY(50%); }
+  .plot { position: relative; display: flex; flex: 1; min-width: 0; height: 200px; touch-action: pan-y; cursor: crosshair; }
+  .plot:focus-visible { outline: 3px solid var(--pen); outline-offset: 4px; }
+  .slot { position: relative; display: flex; flex: 1; align-items: flex-end; min-width: 0; padding-inline: 1px; }
+  .slot.on { background: var(--tint); }
+  .bar { width: 100%; background: var(--good); border-radius: 2px 2px 0 0; }
+  .bar.over { background: var(--bad); }
+  .slot.on .bar { filter: brightness(0.7); }
+  @media (prefers-color-scheme: dark) { .slot.on .bar { filter: brightness(1.35); } }
+  .grid { position: absolute; inset-inline: 0; border-top: 1px solid var(--rule); }
+  .base { border-top: 2px dashed var(--ink); pointer-events: none; }
+  .readout { min-height: 3.2em; margin: 8px 0 0; font-size: 0.85rem; overflow-wrap: anywhere; }
+  /* On a phone there is no room for a gap between bars. */
+  @media (max-width: 600px) { .slot { padding-inline: 0; } .bar { border-radius: 0; } }
+</style>
